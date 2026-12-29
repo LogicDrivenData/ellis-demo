@@ -280,6 +280,15 @@ html.ed-fake-lock, html.ed-fake-lock body { overflow: hidden; }
     if (S.playing) voice.play().catch(blocked);
   }
   function blocked() { sound.busy = false; if (!sound.chosen) { sound.on = false; showSound(); } }
+  // Quiet music under the whole demo, so the gaps between spoken lines aren't dead air. It follows Play, Pause and the
+  // Sound button, and ends with the last line. The file itself is made quiet: iPhones ignore a volume set by the page.
+  var music = new Audio(); music.loop = true; music.preload = 'none';
+  function bed() {
+    if (!sound.on || !(S.playing || (S.ended && !voice.paused && !voice.ended))) { if (!music.paused) music.pause(); return; }
+    if (!music.src) music.src = AUDIO + 'music.mp3';
+    if (music.paused && !music.error) music.play().catch(function () {});
+  }
+  setInterval(bed, 200);
   function showSound() {
     sndBtn.textContent = sound.on ? '🔊 Sound on' : sound.chosen ? '🔇 Sound off' : '🔈 Turn on sound';
     sndBtn.setAttribute('aria-pressed', String(sound.on));

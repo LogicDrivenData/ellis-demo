@@ -116,7 +116,7 @@ html.ed-fake-lock, html.ed-fake-lock body { overflow: hidden; }
           and Pro is $999, one-time. Team logins with roles are part of Pro, with no per-user fees.</p>
         <div class="row">
           <a class="primary" href="https://buildmycompanyai.com/pricing" target="_top">See pricing</a>
-          <a href="mailto:jacob.mccoy@logicdrivendata.com?subject=Ellis%20walkthrough" target="_top">Book a 15-minute walkthrough</a>
+          <a href="mailto:jacob.mccoy@logicdrivendata.com?subject=Ellis%20walkthrough" target="_top">Book an 18-minute walkthrough</a>
           <button type="button" class="ed-replay">Watch again</button>
         </div>
       </div>
@@ -331,6 +331,15 @@ html.ed-fake-lock, html.ed-fake-lock body { overflow: hidden; }
   // only the browser refusing sound before a click turns it off; one file that won't load costs that line alone
   // (a play() cut short by a pause or by the next line is neither: that one is left alone)
   function blocked(e) { if (e && e.name === 'AbortError') return; sound.busy = false; if (e && e.name === 'NotAllowedError' && !sound.chosen) { sound.on = false; showSound(); } }
+  // Quiet music under the whole demo, so the gaps between spoken lines aren't dead air. It follows Play, Pause and the
+  // Sound button, and ends with the last line. The file itself is made quiet: iPhones ignore a volume set by the page.
+  var music = new Audio(); music.loop = true; music.preload = 'none';
+  function bed() {
+    if (!sound.on || !(S.playing || (S.ended && !voice.paused && !voice.ended))) { if (!music.paused) music.pause(); return; }
+    if (!music.src) music.src = AUDIO + 'music.mp3';
+    if (music.paused && !music.error) music.play().catch(function () {});
+  }
+  setInterval(bed, 200);
   function showSound() {
     sndBtn.hidden = !hasAudio;
     sndBtn.textContent = sound.on ? '🔊 Sound on' : sound.chosen ? '🔇 Sound off' : '🔈 Turn on sound';
